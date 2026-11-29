@@ -1,0 +1,8 @@
+---
+ingresses:
+  - name: ollama
+    host: ollama
+    service:
+      name: ollama
+      port:
+        number: 11434

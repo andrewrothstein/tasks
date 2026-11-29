@@ -1,0 +1,34 @@
+---
+version: '3'
+includes:
+  kk:
+    taskfile: kubectl.yml
+    vars:
+      n: ollama
+  helm:
+    taskfile: helm.yml
+    vars:
+      chart: chart-ollama
+      namespace: ollama
+      name: ollama
+      helm_args: -f ollama-values.yml
+  ingress:
+    taskfile: tailscale-ingress.yml
+    vars:
+      namespace: ollama
+      name: tailscale-ingress
+      helm_args: -f ollama-tailscale-ingress-values.yml
+tasks:
+  default:
+    cmds:
+      - task: upgrade
+  upgrade:
+    cmds:
+      - task: kk:ns-create
+      - task: helm:upgrade
+      - task: ingress:upgrade
+  delete:
+    cmds:
+      - task: ingress:delete
+      - task: helm:delete
+      - task: kk:ns-delete

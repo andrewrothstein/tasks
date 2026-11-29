@@ -1,0 +1,36 @@
+# templates/pull-job.yml
+{{- if .Values.models }}
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ include "ollama.fullname" . }}-pull
+  labels:
+    {{- include "ollama.labels" . | nindent 4 }}
+  annotations:
+    helm.sh/hook: post-install,post-upgrade
+    helm.sh/hook-delete-policy: before-hook-creation
+spec:
+  backoffLimit: 3
+  template:
+    metadata:
+      labels:
+        {{- include "ollama.selectorLabels" . | nindent 8 }}
+        app.kubernetes.io/component: pull
+    spec:
+      restartPolicy: OnFailure
+      containers:
+        - name: pull
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          env:
+            - name: OLLAMA_HOST
+              value: "http://{{ include "ollama.fullname" . }}:{{ .Values.service.port }}"
+          command:
+            - /bin/sh
+            - -ec
+            - |
+              {{- range .Values.models }}
+              ollama pull {{ . | quote }}
+              {{- end }}
+{{- end }}

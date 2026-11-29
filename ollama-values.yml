@@ -1,0 +1,6 @@
+---
+# harvester-0 holds the RTX 4060 Ti exposed by the NVIDIA GPU Operator.
+gpu:
+  count: 1
+nodeSelector:
+  kubernetes.io/hostname: harvester-0
