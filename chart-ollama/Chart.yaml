@@ -1,0 +1,12 @@
+---
+apiVersion: v2
+name: ollama
+description: |
+  A Helm chart for running the Ollama model server in Kubernetes,
+  optionally on an NVIDIA GPU.
+
+type: application
+
+version: 0.1.0
+
+appVersion: "0.40.19"

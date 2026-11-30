@@ -1,0 +1,42 @@
+# values.yaml
+image:
+  repository: docker.io/ollama/ollama
+  # Defaults to the chart appVersion.
+  tag: ""
+  pullPolicy: IfNotPresent
+
+# Singleton: the model store is an RWO volume, do not scale beyond 1.
+replicaCount: 1
+
+# NVIDIA GPUs to request (nvidia.com/gpu). 0 runs on CPU only.
+gpu:
+  count: 0
+  # Only needed where the NVIDIA runtime is not containerd's default for
+  # GPU pods (e.g. "nvidia").
+  runtimeClassName: ""
+
+# Ollama has no authentication of its own: anything that can reach the
+# service can run and pull models. Keep the Service ClusterIP and control
+# access at the ingress (e.g. tailnet ACLs).
+service:
+  type: ClusterIP
+  port: 11434
+
+# Extra environment for the server, e.g. OLLAMA_KEEP_ALIVE, OLLAMA_NUM_PARALLEL.
+env: {}
+
+# Models pulled by a post-install/post-upgrade Job once the server is up.
+# Large pulls can outlast `helm --wait --timeout`; the Job keeps running.
+models: []
+
+resources: {}
+
+persistence:
+  enabled: true
+  size: 50Gi
+  storageClass: ""
+  accessMode: ReadWriteOnce
+
+nodeSelector: {}
+tolerations: []
+affinity: {}

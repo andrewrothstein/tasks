@@ -6,6 +6,7 @@ vars:
   milvus: pet
   mlflow: pet
   open_webui: open-webui
+  ollama: pet
   kubeai: pet
   weaviate: pet
   litellm_operator: litellm-operator
@@ -25,6 +26,9 @@ includes:
 
   open-webui:
     taskfile: '{{ .open_webui }}.yml'
+
+  ollama:
+    taskfile: '{{ .ollama }}.yml'
 
   kubeai:
     taskfile: '{{ .kubeai }}.yml'
@@ -49,6 +53,7 @@ tasks:
       - task: k8sgpt:upgrade
       - task: milvus:upgrade
       - task: mlflow:upgrade
+      - task: ollama:upgrade
       - task: open-webui:upgrade
       - task: kubeai:upgrade
       - task: weaviate:upgrade
@@ -57,6 +62,7 @@ tasks:
       - task: weaviate:delete
       - task: kubeai:delete
       - task: open-webui:delete
+      - task: ollama:delete
       - task: mlflow:delete
       - task: milvus:delete
       - task: k8sgpt:delete
