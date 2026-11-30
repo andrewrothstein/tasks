@@ -75,7 +75,8 @@ These tasks deploy applications into any Kubernetes cluster:
 
 ### Cluster Selection & Creation
 ```bash
-# Default cluster (Kind + Cilium)
+# Default cluster (Kind + Cilium), plus gateway-api, tailscale and istio only;
+# post_mesh_1/post_mesh_2 in Taskfile.yml point at pet.yml (no-ops)
 task up
 
 # Choose specific cluster type

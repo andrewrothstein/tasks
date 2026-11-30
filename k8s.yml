@@ -3,7 +3,7 @@ version: '3'
 
 vars:
   CLUSTER_PROVIDER: '{{ .CLUSTER_PROVIDER | default "kind+cilium" }}'
-  metrics_server: metrics-server
+  metrics_server: pet
 
 includes:
   k3d: k3d.yml

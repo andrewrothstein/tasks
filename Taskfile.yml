@@ -7,8 +7,8 @@ vars:
   k8s: k8s
   tailscale: tailscale
   mesh: istio
-  post_mesh_1: post-mesh-1
-  post_mesh_2: post-mesh-2
+  post_mesh_1: pet
+  post_mesh_2: pet
 includes:
   # utilities
   ansible-test-role: ansible-test-role.yml
