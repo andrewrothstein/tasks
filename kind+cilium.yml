@@ -1,11 +1,7 @@
 ---
 version: '3'
-vars:
-  # kind+registry adds a pull-through image cache on the host
-  kind: kind
 includes:
-  kind:
-    taskfile: '{{ .kind }}.yml'
+  kind: kind+registry.yml
   cilium: cilium.yml
 tasks:
   up:
