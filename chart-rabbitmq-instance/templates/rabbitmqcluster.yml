@@ -1,0 +1,25 @@
+---
+apiVersion: rabbitmq.com/v1beta1
+kind: RabbitmqCluster
+metadata:
+  name: {{ include "chart-rabbitmq-instance.fullname" $ }}
+  labels:
+    {{- include "chart-rabbitmq-instance.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.replicas | default 1 }}
+  {{- with .Values.image }}
+  image: {{ . | quote }}
+  {{- end }}
+  {{- with .Values.persistence }}
+  persistence:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+  {{- with .Values.resources }}
+  resources:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+  {{- with .Values.additionalConfig }}
+  rabbitmq:
+    additionalConfig: |
+      {{- . | nindent 6 }}
+  {{- end }}
