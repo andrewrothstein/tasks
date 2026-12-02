@@ -36,6 +36,11 @@ CLUSTER_PROVIDER=kind+calico task up   # Kind with Calico
 CLUSTER_PROVIDER=byo-cluster task up   # Use existing cluster
 ```
 
+`task up` stops after the mesh: a Kind cluster with Cilium, metrics-server, the
+Gateway API CRDs, the Tailscale operator and Istio ambient. Everything else is
+switched off by pointing `post_mesh_1` and `post_mesh_2` in `Taskfile.yml` at
+`pet.yml`; set them back to `post-mesh-1` and `post-mesh-2` for the full stack.
+
 ## Cluster Selection
 
 ### Choosing Your Cluster Type
