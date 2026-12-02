@@ -1,0 +1,34 @@
+---
+version: '3'
+# RabbitMQ for hatchet's message queue; needs rabbitmq-cluster-operator.yml.
+# hatchet.yml includes this as "mq" and swaps it for pet.yml to use postgres.
+includes:
+  helm:
+    taskfile: helm.yml
+    vars:
+      namespace: hatchet
+      name: hatchet-mq
+      chart: chart-rabbitmq-instance
+      helm_args: -f hatchet-mq-values.yml
+tasks:
+  default:
+    cmds:
+      - task: upgrade
+  wait:
+    vars:
+      cluster_name: hatchet-mq-chart-rabbitmq-instance
+    cmds:
+      - >-
+        kubectl wait rabbitmqclusters.rabbitmq.com/{{ .cluster_name }}
+        -n hatchet
+        --for=condition=AllReplicasReady
+        --timeout=10m
+  upgrade:
+    cmds:
+      - task: helm:upgrade
+      - task: wait
+  delete:
+    cmds:
+      - task: helm:delete
+  check:
+    cmds: []

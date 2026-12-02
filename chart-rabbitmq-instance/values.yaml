@@ -1,0 +1,21 @@
+# default values for chart-rabbitmq-instance
+replicas: 1
+
+# the operator picks its default rabbitmq image when unset
+#image: rabbitmq:4.3.4-management
+
+persistence:
+  storage: 10Gi
+  #storageClassName: standard
+
+# rabbitmq sizes its memory high watermark from the memory limit
+resources:
+  requests:
+    cpu: 250m
+    memory: 1Gi
+  limits:
+    memory: 1Gi
+
+# extra rabbitmq.conf lines
+#additionalConfig: |
+#  log.console.level = info

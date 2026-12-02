@@ -1,0 +1,10 @@
+---
+# values for chart-rabbitmq-instance, release hatchet-mq in namespace hatchet;
+# used by hatchet-mq.yml
+replicas: 1
+# the version hatchet's own docker-compose uses. Newer brokers (seen on 4.3.4,
+# the operator's default) reject hatchet's queue declarations:
+# https://github.com/hatchet-dev/hatchet/issues/5501
+image: rabbitmq:4.2.8-management
+persistence:
+  storage: 10Gi

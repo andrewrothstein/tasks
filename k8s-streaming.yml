@@ -3,12 +3,16 @@ version: '3'
 vars:
   nats: nats
   strimzi_kafka_operator: pet
+  rabbitmq_cluster_operator: rabbitmq-cluster-operator
 includes:
   nats:
     taskfile: '{{ .nats }}.yml'
 
   strimzi-kafka-operator:
     taskfile: '{{ .strimzi_kafka_operator }}.yml'
+
+  rabbitmq-cluster-operator:
+    taskfile: '{{ .rabbitmq_cluster_operator }}.yml'
 
 tasks:
   default:
@@ -18,11 +22,14 @@ tasks:
     cmds:
       - task: nats:upgrade
       - task: strimzi-kafka-operator:upgrade
+      - task: rabbitmq-cluster-operator:upgrade
   delete:
     cmds:
+      - task: rabbitmq-cluster-operator:delete
       - task: strimzi-kafka-operator:delete
       - task: nats:delete
   check:
     cmds:
       - task: nats:check
       - task: strimzi-kafka-operator:check
+      - task: rabbitmq-cluster-operator:check

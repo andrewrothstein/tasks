@@ -5,16 +5,15 @@ caddy:
 # the database is the cnpg cluster from hatchet-pg-values.yml
 postgres:
   enabled: false
-# the message queue runs on postgres too
+# not the bundled bitnami one; hatchet.yml picks the message queue
 rabbitmq:
   enabled: false
 sharedConfig:
   # served over https by the tailscale ingress
   serverAuthCookieInsecure: "f"
-  env:
-    SERVER_MSGQUEUE_KIND: postgres
-# hatchet-env (DATABASE_URL, ADMIN_EMAIL, ADMIN_PASSWORD) is created by
-# hatchet.yml; it is listed last so that it overrides the chart's defaults
+# hatchet-env (DATABASE_URL, the message queue settings, ADMIN_EMAIL and
+# ADMIN_PASSWORD) is created by hatchet.yml; it is listed last so that it
+# overrides the chart's defaults
 api:
   envFrom:
     - secretRef:

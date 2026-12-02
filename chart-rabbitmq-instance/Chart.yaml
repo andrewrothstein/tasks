@@ -1,0 +1,6 @@
+apiVersion: v2
+name: chart-rabbitmq-instance
+description: A RabbitMQ cluster managed by the rabbitmq/cluster-operator
+type: application
+version: 0.1.0
+appVersion: "4.3.4"

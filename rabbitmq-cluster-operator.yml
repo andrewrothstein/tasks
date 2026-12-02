@@ -1,0 +1,36 @@
+---
+version: '3'
+vars:
+  # check here: https://github.com/rabbitmq/cluster-operator/releases
+  RABBITMQ_CLUSTER_OPERATOR_VER: 2.23.3
+includes:
+  gh:
+    internal: true
+    taskfile: gh.yml
+  kk:
+    taskfile: kubectl.yml
+    vars:
+      n: rabbitmq-system
+      server_side: "true"
+      f: https://github.com/rabbitmq/cluster-operator/releases/download/v{{ .RABBITMQ_CLUSTER_OPERATOR_VER }}/cluster-operator.yml
+tasks:
+  default:
+    deps:
+      - task: upgrade
+  upgrade:
+    cmds:
+      # the manifest creates the rabbitmq-system namespace itself
+      - task: kk:apply
+      - task: kk:rollout-status
+        vars:
+          name: rabbitmq-cluster-operator
+  delete:
+    cmds:
+      - task: kk:delete
+  check:
+    cmds:
+      - task: gh:check
+        vars:
+          org: rabbitmq
+          repo: cluster-operator
+          current_ver: '{{ .RABBITMQ_CLUSTER_OPERATOR_VER }}'

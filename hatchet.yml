@@ -1,6 +1,12 @@
 ---
 version: '3'
+vars:
+  # the message queue: hatchet-mq is a RabbitMQ cluster (it needs
+  # rabbitmq-cluster-operator.yml); pet runs the queue on postgres instead
+  hatchet_mq: hatchet-mq
 includes:
+  mq:
+    taskfile: '{{ .hatchet_mq }}.yml'
   repo: hatchet-repo.yml
   kk:
     taskfile: kubectl.yml
@@ -62,18 +68,33 @@ tasks:
     cmds:
       - test {{ .admin_email | quote }}
       - test {{ .admin_password | quote }}
-  # DATABASE_URL comes from the secret cnpg generates for the cluster
+  # DATABASE_URL and the RabbitMQ URL come from the secrets that cnpg and the
+  # rabbitmq cluster operator generate
   env:
     vars:
       admin_email: '{{ .admin_email | default "${HATCHET_ADMIN_EMAIL}" }}'
       admin_password: '{{ .admin_password | default "${HATCHET_ADMIN_PASSWORD}" }}'
+      mq_secret: hatchet-mq-chart-rabbitmq-instance-default-user
     cmds:
       - |
         DATABASE_URL=$(kubectl get secret hatchet-pg-chart-cnpg-instance-app \
           -n hatchet -o jsonpath='{.data.uri}' | base64 -d)
+        {{- if eq .hatchet_mq "pet" }}
+        MSGQUEUE_KIND=postgres
+        MSGQUEUE_URL=
+        {{- else }}
+        mq() {
+          kubectl get secret {{ .mq_secret | quote }} \
+            -n hatchet -o jsonpath="{.data.$1}" | base64 -d
+        }
+        MSGQUEUE_KIND=rabbitmq
+        MSGQUEUE_URL="amqp://$(mq username):$(mq password)@$(mq host):$(mq port)/"
+        {{- end }}
         kubectl create secret generic hatchet-env \
           -n hatchet \
           --from-literal=DATABASE_URL="${DATABASE_URL}" \
+          --from-literal=SERVER_MSGQUEUE_KIND="${MSGQUEUE_KIND}" \
+          --from-literal=SERVER_MSGQUEUE_RABBITMQ_URL="${MSGQUEUE_URL}" \
           --from-literal=ADMIN_EMAIL={{ .admin_email | quote }} \
           --from-literal=ADMIN_PASSWORD={{ .admin_password | quote }} \
           --dry-run=client -o yaml | kubectl apply -f -
@@ -91,6 +112,10 @@ tasks:
       # API tokens embed both addresses, so changing them means new tokens
       grpc_hostname: '{{ .grpc_hostname | default (printf "hatchet-grpc-%s" .subdomain) }}'
       grpc_address: '{{ .grpc_address | default (printf "%s.%s:7070" .grpc_hostname .dns_suffix) }}'
+      # pods read hatchet-env only when they start, so a change has to roll them
+      env_checksum: >-
+        $(kubectl get secret hatchet-env -n hatchet -o jsonpath='{.data}'
+        | sha256sum | cut -c1-16)
     deps:
       - task: repo
     cmds:
@@ -102,6 +127,7 @@ tasks:
       - task: barman-s3:create
       - task: pg:upgrade
       - task: pg-wait
+      - task: mq:upgrade
       - task: env
         vars:
           admin_email: '{{ .admin_email }}'
@@ -114,12 +140,15 @@ tasks:
               --set sharedConfig.serverUrl=https://{{ .server_host }} \
               --set sharedConfig.serverAuthCookieDomain={{ .server_host }} \
               --set sharedConfig.grpcBroadcastAddress={{ .grpc_address }} \
-              --set-string 'engine.service.annotations.tailscale\.com/hostname'={{ .grpc_hostname }}
+              --set-string 'engine.service.annotations.tailscale\.com/hostname'={{ .grpc_hostname }} \
+              --set-string api.podAnnotations.hatchet-env-checksum="{{ .env_checksum }}" \
+              --set-string engine.podAnnotations.hatchet-env-checksum="{{ .env_checksum }}"
       - task: ingress:upgrade
   delete:
     cmds:
       - task: ingress:delete
       - task: helm:delete
+      - task: mq:delete
       - task: pg:delete
       - task: env-secret:delete
       - task: pg-barman-s3-secret:delete
