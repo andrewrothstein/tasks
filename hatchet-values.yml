@@ -1,17 +1,33 @@
 ---
+# values for hatchet-stack; hatchet.yml adds the server and gRPC addresses
 caddy:
   enabled: false
+# the database is the cnpg cluster from hatchet-pg-values.yml
 postgres:
   enabled: false
+# the message queue runs on postgres too
+rabbitmq:
+  enabled: false
+sharedConfig:
+  # served over https by the tailscale ingress
+  serverAuthCookieInsecure: "f"
+  env:
+    SERVER_MSGQUEUE_KIND: postgres
+# hatchet-env (DATABASE_URL, ADMIN_EMAIL, ADMIN_PASSWORD) is created by
+# hatchet.yml; it is listed last so that it overrides the chart's defaults
 api:
-  deploymentEnvFrom:
-    - secretRef:
-        name: hatchet-config
+  envFrom:
     - secretRef:
         name: hatchet-shared-config
+    - secretRef:
+        name: hatchet-env
 engine:
-  deploymentEnvFrom:
-    - secretRef:
-        name: hatchet-config
+  envFrom:
     - secretRef:
         name: hatchet-shared-config
+    - secretRef:
+        name: hatchet-env
+  service:
+    # workers outside the cluster reach the engine's gRPC port over the tailnet
+    annotations:
+      tailscale.com/expose: "true"
