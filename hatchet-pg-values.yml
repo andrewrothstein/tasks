@@ -1,0 +1,29 @@
+---
+# values for chart-cnpg-instance, release hatchet-pg in namespace hatchet;
+# used by hatchet.yml
+instances: 1
+storage:
+  size: 10Gi
+bootstrap:
+  initdb:
+    database: hatchet
+    owner: hatchet
+    # no secret is named, so cnpg generates hatchet-pg-chart-cnpg-instance-app
+objectStore:
+  destinationPath: s3://cnpg-hatchet/
+  endpointURL: http://seaweedfs-s3.seaweedfs.svc.cluster.local:8333
+  s3Credentials:
+    accessKeyId:
+      name: hatchet-pg-barman-s3
+      key: ACCESS_KEY_ID
+    secretAccessKey:
+      name: hatchet-pg-barman-s3
+      key: ACCESS_SECRET_KEY
+  wal:
+    compression: gzip
+  retentionPolicy: 7d
+plugins:
+  - name: barman-cloud.cloudnative-pg.io
+    isWALArchiver: true
+    parameters:
+      barmanObjectName: hatchet-pg-chart-cnpg-instance-backup

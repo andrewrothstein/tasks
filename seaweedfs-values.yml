@@ -34,3 +34,4 @@ s3:
     - name: velero
     - name: cnpg-temporal
     - name: cnpg-argo
+    - name: cnpg-hatchet

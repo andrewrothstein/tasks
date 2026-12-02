@@ -6,29 +6,29 @@ includes:
     taskfile: kubectl.yml
     vars:
       n: hatchet
-  pg-secret:
+  pg-barman-s3-secret:
     taskfile: k8s-literal-secret.yml
     vars:
       n: hatchet
-      s: hatchet-pg-user
+      s: hatchet-pg-barman-s3
+  barman-s3:
+    taskfile: barman-s3-secret.yml
+    vars:
+      n: hatchet
+      s: hatchet-pg-barman-s3
   pg:
     taskfile: helm.yml
     vars:
       namespace: hatchet
       name: hatchet-pg
       chart: chart-cnpg-instance
-      helm_args: >-
-        --set instances=1
-        --set storage.size=10Gi
-        --set bootstrap.initdb.database=hatchet
-        --set bootstrap.initdb.owner=hatchet
-        --set bootstrap.initdb.secret.name=hatchet-pg-user
+      helm_args: -f hatchet-pg-values.yml
   helm:
     taskfile: helm.yml
     vars:
       chart_repo_name: hatchet
       chart: hatchet-stack
-      chart_ver: 0.21.1
+      chart_ver: 0.22.0
       namespace: hatchet
       name: hatchet-stack
   ingress:
@@ -37,11 +37,11 @@ includes:
       namespace: hatchet
       name: hatchet-ui-tailscale-ingress
       helm_args: -f hatchet-tailscale-ingress-values.yml
-  shared-config:
+  env-secret:
     taskfile: k8s-literal-secret.yml
     vars:
       n: hatchet
-      s: hatchet-shared-config
+      s: hatchet-env
 tasks:
   default:
     deps:
@@ -59,17 +59,38 @@ tasks:
     vars:
       admin_email: '{{ .admin_email | default "${HATCHET_ADMIN_EMAIL}" }}'
       admin_password: '{{ .admin_password | default "${HATCHET_ADMIN_PASSWORD}" }}'
-      pg_password: '{{ .pg_password | default "${HATCHET_POSTGRESQL_PASSWORD}" }}'
     cmds:
       - test {{ .admin_email | quote }}
       - test {{ .admin_password | quote }}
-      - test {{ .pg_password | quote }}
+  # DATABASE_URL comes from the secret cnpg generates for the cluster
+  env:
+    vars:
+      admin_email: '{{ .admin_email | default "${HATCHET_ADMIN_EMAIL}" }}'
+      admin_password: '{{ .admin_password | default "${HATCHET_ADMIN_PASSWORD}" }}'
+    cmds:
+      - |
+        DATABASE_URL=$(kubectl get secret hatchet-pg-chart-cnpg-instance-app \
+          -n hatchet -o jsonpath='{.data.uri}' | base64 -d)
+        kubectl create secret generic hatchet-env \
+          -n hatchet \
+          --from-literal=DATABASE_URL="${DATABASE_URL}" \
+          --from-literal=ADMIN_EMAIL={{ .admin_email | quote }} \
+          --from-literal=ADMIN_PASSWORD={{ .admin_password | quote }} \
+          --dry-run=client -o yaml | kubectl apply -f -
   upgrade:
     vars:
       admin_email: '{{ .admin_email | default "${HATCHET_ADMIN_EMAIL}" }}'
       admin_password: '{{ .admin_password | default "${HATCHET_ADMIN_PASSWORD}" }}'
-      pg_username: '{{ .pg_username | default "hatchet" }}'
-      pg_password: '{{ .pg_password | default "${HATCHET_POSTGRESQL_PASSWORD}" }}'
+      subdomain:
+        sh: printf '%s' "${TAILSCALE_SUBDOMAIN:-$(hostname)}"
+      dns_suffix:
+        sh: printf '%s' "${TAILSCALE_DNS_SUFFIX:-$(tailscale status --json | jq -r .MagicDNSSuffix)}"
+      # the dashboard and API, served by the tailscale ingress
+      server_host: '{{ .server_host | default (printf "hatchet-%s.%s" .subdomain .dns_suffix) }}'
+      # the engine's gRPC port, exposed to the tailnet as its own device;
+      # API tokens embed both addresses, so changing them means new tokens
+      grpc_hostname: '{{ .grpc_hostname | default (printf "hatchet-grpc-%s" .subdomain) }}'
+      grpc_address: '{{ .grpc_address | default (printf "%s.%s:7070" .grpc_hostname .dns_suffix) }}'
     deps:
       - task: repo
     cmds:
@@ -77,30 +98,31 @@ tasks:
         vars:
           admin_email: '{{ .admin_email }}'
           admin_password: '{{ .admin_password }}'
-          pg_password: '{{ .pg_password }}'
       - task: kk:ns-create
-      - task: pg-secret:create
-        vars:
-          args: >-
-            --from-literal=username={{ .pg_username }}
-            --from-literal=password={{ .pg_password }}
+      - task: barman-s3:create
       - task: pg:upgrade
       - task: pg-wait
+      - task: env
+        vars:
+          admin_email: '{{ .admin_email }}'
+          admin_password: '{{ .admin_password }}'
       - task: helm:upgrade
         vars:
           helm_args: |-
             \
               -f hatchet-values.yml \
-              --set sharedConfig.defaultAdminEmail={{ .admin_email | quote }} \
-              --set sharedConfig.defaultAdminPassword={{ .admin_password | quote }} \
-              --set sharedConfig.env.DATABASE_URL=postgres://{{ .pg_username }}:{{ .pg_password }}@hatchet-pg-chart-cnpg-instance-rw:5432/hatchet
+              --set sharedConfig.serverUrl=https://{{ .server_host }} \
+              --set sharedConfig.serverAuthCookieDomain={{ .server_host }} \
+              --set sharedConfig.grpcBroadcastAddress={{ .grpc_address }} \
+              --set-string 'engine.service.annotations.tailscale\.com/hostname'={{ .grpc_hostname }}
       - task: ingress:upgrade
   delete:
     cmds:
       - task: ingress:delete
       - task: helm:delete
       - task: pg:delete
-      - task: pg-secret:delete
+      - task: env-secret:delete
+      - task: pg-barman-s3-secret:delete
       - task: kk:ns-delete
   check:
     deps:
