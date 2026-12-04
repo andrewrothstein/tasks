@@ -2,4 +2,4 @@
 ollama:
   enabled: false
 ollamaUrls:
-  - 'http://ubuntu-1.elephant-frog.ts.net:11434'
+  - 'http://ollama.ollama.svc.cluster.local:11434'
