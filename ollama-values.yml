@@ -4,3 +4,9 @@ gpu:
   count: 1
 nodeSelector:
   kubernetes.io/hostname: harvester-0
+# The model cache is re-creatable, so it lives on a single-replica volume on
+# harvester-0's NVMe drives (storage class from harvester-dnsmasq
+# cluster-config/30-storage.yaml). A PVC's storage class is immutable: on an
+# existing install the old ollama-models PVC has to be removed before upgrading.
+persistence:
+  storageClass: longhorn-nvme
