@@ -74,9 +74,15 @@ tasks:
       q: '{{ .q | default .quiet | default "true" }}'
     cmds:
       - |
-        export latest_ver=$(gh api repos/{{ .org }}/{{ .repo }}/tags | \
-          jq -r '[.[] | select(.name != "nightly")] | first | .name {{ if eq "true" .strip_v }}| ltrimstr("v"){{ end }}'
-          )
+        # newest non-draft, non-prerelease GitHub release; repos without
+        # releases fall back to the highest version tag, skipping prereleases
+        latest_ver=$(gh api repos/{{ .org }}/{{ .repo }}/releases/latest --jq .tag_name 2>/dev/null) || \
+          latest_ver=$(gh api --paginate repos/{{ .org }}/{{ .repo }}/tags --jq '.[].name' | \
+            grep -Eiv '^nightly$|[-.](rc|alpha|beta|pre|preview|dev)([.-]?[0-9]+)?$' | \
+            sort -V | tail -1)
+        {{- if eq "true" .strip_v }}
+        latest_ver=${latest_ver#v}
+        {{- end }}
         if [ {{ .current_ver | quote }} != "${latest_ver}" ];
         then
           echo "please upgrade {{ .repo }} from {{ .current_ver }} to ${latest_ver}"
