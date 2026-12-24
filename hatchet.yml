@@ -34,7 +34,7 @@ includes:
     vars:
       chart_repo_name: hatchet
       chart: hatchet-stack
-      chart_ver: 0.22.0
+      chart_ver: 0.24.1
       namespace: hatchet
       name: hatchet-stack
   ingress:

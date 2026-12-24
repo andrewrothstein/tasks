@@ -22,7 +22,7 @@ includes:
       namespace: cert-manager
       name: cert-manager
       chart_repo_name: jetstack
-      chart_ver: v1.21.3
+      chart_ver: v1.22.0
       chart: cert-manager
       helm_args: -f cert-manager-values.yml
       force_conflicts: 'true'
