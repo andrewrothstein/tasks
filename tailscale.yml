@@ -12,7 +12,7 @@ includes:
     vars:
       chart_repo_name: tailscale
       chart: tailscale-operator
-      chart_ver: 1.104.7
+      chart_ver: 1.106.6
       namespace: tailscale
       name: tailscale
       helm_args: |-
