@@ -15,7 +15,7 @@ includes:
       name: gatekeeper
       chart_repo_name: gatekeeper
       chart: gatekeeper
-      chart_ver: 3.23.1
+      chart_ver: 3.24.0
 tasks:
   default:
     deps:

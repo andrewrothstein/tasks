@@ -29,7 +29,7 @@ includes:
     internal: true
     vars:
       chart: argo-workflows
-      chart_ver: 2.0.18
+      chart_ver: 2.0.23
       name: argo
       namespace: argo
       helm_args: -f argo-workflows-values.yml
