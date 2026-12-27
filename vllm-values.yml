@@ -13,6 +13,10 @@ maxModelLen: 8192
 extraArgs:
   - --max-num-seqs=4
   - --kv-cache-memory=900000000
+  # open-webui sends tool_choice=auto; without these vLLM answers 400.
+  # hermes is the tool-call format Qwen2.5 was trained on
+  - --enable-auto-tool-choice
+  - --tool-call-parser=hermes
 nodeSelector:
   kubernetes.io/hostname: harvester-0
 # The weights are re-downloadable, so the cache lives on the single-replica
