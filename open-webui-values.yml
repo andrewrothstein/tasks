@@ -1,5 +1,11 @@
 ---
+# chat backend: the vLLM OpenAI-compatible server installed by vllm.yml,
+# reached by its in-cluster Service (pods cannot resolve *.ts.net)
 ollama:
   enabled: false
-ollamaUrls:
-  - 'http://ollama.ollama.svc.cluster.local:11434'
+pipelines:
+  enabled: false
+enableOpenaiApi: true
+openaiBaseApiUrl: 'http://vllm.vllm.svc.cluster.local:8000/v1'
+# vLLM enforces no API key; open-webui just needs a non-empty value
+openaiApiKey: 'none'
