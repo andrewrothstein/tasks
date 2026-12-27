@@ -1,0 +1,8 @@
+---
+ingresses:
+  - name: vllm
+    host: vllm
+    service:
+      name: vllm
+      port:
+        number: 8000

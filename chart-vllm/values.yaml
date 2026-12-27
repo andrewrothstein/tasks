@@ -1,0 +1,66 @@
+# values.yaml
+image:
+  repository: docker.io/vllm/vllm-openai
+  # Defaults to the chart appVersion.
+  tag: ""
+  pullPolicy: IfNotPresent
+
+# Singleton: one model on one GPU, cache on an RWO volume.
+replicaCount: 1
+
+# vLLM serves exactly one model per server. Hugging Face repo id.
+model: ""
+# Name clients pass as "model". Defaults to the repo id.
+servedModelName: ""
+# Context window in tokens. Leave empty for the model's own maximum, which
+# may not fit in VRAM alongside the weights.
+maxModelLen: ""
+# Fraction of GPU memory vLLM may take (weights + KV cache). Leave empty for
+# vLLM's default, or when sizing the KV cache explicitly with
+# --kv-cache-memory in extraArgs.
+gpuMemoryUtilization: ""
+# Further `vllm serve` flags, e.g. ["--enable-auto-tool-choice",
+# "--tool-call-parser", "hermes"].
+extraArgs: []
+
+# NVIDIA GPUs to request (nvidia.com/gpu).
+gpu:
+  count: 1
+  # Only needed where the NVIDIA runtime is not containerd's default for
+  # GPU pods (e.g. "nvidia").
+  runtimeClassName: ""
+
+# vLLM has no authentication unless VLLM_API_KEY is set: anything that can
+# reach the service can use the model. Keep the Service ClusterIP and control
+# access at the ingress (e.g. tailnet ACLs), or set envFromSecret.
+service:
+  type: ClusterIP
+  port: 8000
+
+# Extra environment for the server.
+env: {}
+# Name of an existing Secret whose keys become environment variables, e.g.
+# HF_TOKEN (gated models) and VLLM_API_KEY (require a bearer token).
+envFromSecret: ""
+
+# Shared memory for the server (emptyDir, medium Memory).
+shmSize: 2Gi
+
+# The first start pulls the image and downloads the model before the server
+# answers /health; allow periodSeconds * failureThreshold for that.
+startupProbe:
+  periodSeconds: 10
+  failureThreshold: 240
+
+resources: {}
+
+# Hugging Face cache (downloaded model weights).
+persistence:
+  enabled: true
+  size: 30Gi
+  storageClass: ""
+  accessMode: ReadWriteOnce
+
+nodeSelector: {}
+tolerations: []
+affinity: {}
