@@ -1,0 +1,35 @@
+---
+version: '3'
+includes:
+  kk:
+    taskfile: kubectl.yml
+    vars:
+      n: vllm
+  helm:
+    taskfile: helm.yml
+    vars:
+      chart: chart-vllm
+      namespace: vllm
+      name: vllm
+      helm_args: -f vllm-values.yml
+      timeout: 45m
+  ingress:
+    taskfile: tailscale-ingress.yml
+    vars:
+      namespace: vllm
+      name: tailscale-ingress
+      helm_args: -f vllm-tailscale-ingress-values.yml
+tasks:
+  default:
+    cmds:
+      - task: upgrade
+  upgrade:
+    cmds:
+      - task: kk:ns-create
+      - task: helm:upgrade
+      - task: ingress:upgrade
+  delete:
+    cmds:
+      - task: ingress:delete
+      - task: helm:delete
+      - task: kk:ns-delete

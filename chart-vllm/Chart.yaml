@@ -1,0 +1,12 @@
+---
+apiVersion: v2
+name: vllm
+description: |
+  A Helm chart for serving one model with vLLM's OpenAI-compatible
+  server in Kubernetes on an NVIDIA GPU.
+
+type: application
+
+version: 0.1.0
+
+appVersion: "v0.35.0"
