@@ -19,18 +19,32 @@ spec:
     metadata:
       labels:
         {{- include "llama-cpp.selectorLabels" . | nindent 8 }}
+      {{- if .Values.models }}
+      annotations:
+        # the presets are only read at startup, so a change has to roll the pod
+        checksum/models: {{ include (print $.Template.BasePath "/configmap.yml") . | sha256sum }}
+      {{- end }}
     spec:
       # A Service named llama-cpp would otherwise inject LLAMA_* variables, which
       # llama-server reads as its own settings.
       enableServiceLinks: false
       containers:
         - name: llama-server
-          image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default (printf "server-%s" .Chart.AppVersion) }}"
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default (printf "server-%s%s" (ternary "cuda-" "" (gt (int .Values.gpu.count) 0)) .Chart.AppVersion) }}"
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           # llama-server only takes "--flag value", not "--flag=value".
           args:
+            {{- if .Values.models }}
+            - --models-preset
+            - /etc/llama-cpp/models.ini
+            {{- with .Values.modelsMemoryMargin }}
+            - --models-memory-margin
+            - {{ . | quote }}
+            {{- end }}
+            {{- else }}
             - --hf-repo
-            - {{ required "model is required (a Hugging Face GGUF repo id)" .Values.model | quote }}
+            - {{ required "model (a Hugging Face GGUF repo id) or models is required" .Values.model | quote }}
+            {{- end }}
             - --host
             - 0.0.0.0
             - --port
@@ -43,8 +57,10 @@ spec:
             - --ctx-size
             - {{ . | quote }}
             {{- end }}
+            {{- with .Values.threads }}
             - --threads
-            - {{ .Values.threads | quote }}
+            - {{ . | quote }}
+            {{- end }}
             {{- range .Values.extraArgs }}
             - {{ . | quote }}
             {{- end }}
@@ -85,7 +101,15 @@ spec:
           volumeMounts:
             - name: cache
               mountPath: /models
-          {{- with .Values.resources }}
+            {{- if .Values.models }}
+            - name: presets
+              mountPath: /etc/llama-cpp
+            {{- end }}
+          {{- $resources := deepCopy .Values.resources }}
+          {{- if gt (int .Values.gpu.count) 0 }}
+          {{- $resources = mergeOverwrite $resources (dict "limits" (dict "nvidia.com/gpu" (int .Values.gpu.count))) }}
+          {{- end }}
+          {{- with $resources }}
           resources:
             {{- toYaml . | nindent 12 }}
           {{- end }}
@@ -97,6 +121,11 @@ spec:
           {{- else }}
           emptyDir: {}
           {{- end }}
+        {{- if .Values.models }}
+        - name: presets
+          configMap:
+            name: {{ include "llama-cpp.fullname" . }}-models
+        {{- end }}
       {{- with .Values.nodeSelector }}
       nodeSelector:
         {{- toYaml . | nindent 8 }}

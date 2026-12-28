@@ -1,7 +1,8 @@
 # values.yaml
 image:
   repository: ghcr.io/ggml-org/llama.cpp
-  # Defaults to server-<chart appVersion>, the CPU build.
+  # Defaults to server-<chart appVersion>, or server-cuda-<chart appVersion>
+  # with gpu.count > 0.
   tag: ""
   pullPolicy: IfNotPresent
 
@@ -12,10 +13,28 @@ replicaCount: 1
 model: ""
 # Name clients pass as "model". Defaults to the repo id.
 alias: ""
+
+# Serve several models from one server instead of `model`. Each key is the name
+# clients pass as "model"; its options are llama-server flags without the
+# leading dashes. Models are loaded on first use. e.g.
+#   qwen3-4b:
+#     hf-repo: Qwen/Qwen3-4B-GGUF:Q4_K_M
+#     ctx-size: 16384
+models: {}
+# Options for every entry in `models`.
+modelDefaults: {}
+# MiB of GPU memory to keep free. When set, the least recently used models are
+# unloaded until the requested one fits.
+modelsMemoryMargin: ""
+
+# NVIDIA GPUs to request (nvidia.com/gpu); 0 runs on the CPU.
+gpu:
+  count: 0
+
 # Context window in tokens. Leave empty for the model's own maximum.
 ctxSize: ""
 # llama-server sizes its thread pool from the node, not from the pod's CPU
-# limit, so set it explicitly.
+# limit, so set it explicitly. Empty leaves it to llama-server.
 threads: 8
 # Further llama-server flags, with each value as its own item, e.g.
 # ["--parallel", "2"].
