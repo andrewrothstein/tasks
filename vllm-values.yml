@@ -2,19 +2,23 @@
 # harvester-0 holds the RTX 4060 Ti (8 GB) exposed by the NVIDIA GPU Operator.
 # It is the only GPU: ollama must be scaled to 0 (ollama-values.yml) for this
 # pod to be scheduled.
-model: Qwen/Qwen2.5-7B-Instruct-AWQ
-servedModelName: qwen2.5-7b-instruct
-# 5.6 GB of 4-bit weights leave room for roughly this much context in 8 GB.
-maxModelLen: 8192
-# On this 8 GB card the weights (5.4 GB) plus ~1 GB of activations leave about
-# 1 GB. vLLM v0.35's automatic sizing refuses to start with that, so the KV
-# cache is sized explicitly (900 MB = 15,680 tokens, shared by all in-flight
-# requests) and concurrency is capped, which also keeps CUDA graphs small.
+model: Qwen/Qwen3-4B-AWQ
+servedModelName: qwen3-4b
+maxModelLen: 24576
+# The weights are only 2.7 GB, so most of this 8 GB card can hold context. The
+# KV cache is sized explicitly: 3.7 GB = ~25k tokens, shared by all in-flight
+# requests. Concurrency is capped, which also keeps CUDA graphs small.
 extraArgs:
   - --max-num-seqs=4
-  - --kv-cache-memory=900000000
+  - --kv-cache-memory=3700000000
+  # Qwen3 thinks before it answers, which took ~7-10x longer here for the same
+  # answers, so it is off unless a request sets
+  # chat_template_kwargs.enable_thinking. The parser keeps the thinking out of
+  # the answer text when it is on.
+  - --reasoning-parser=qwen3
+  - '--default-chat-template-kwargs={"enable_thinking": false}'
   # open-webui sends tool_choice=auto; without these vLLM answers 400.
-  # hermes is the tool-call format Qwen2.5 was trained on
+  # hermes is the tool-call format Qwen3 was trained on
   - --enable-auto-tool-choice
   - --tool-call-parser=hermes
 nodeSelector:
