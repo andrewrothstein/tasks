@@ -9,3 +9,10 @@ enableOpenaiApi: true
 openaiBaseApiUrl: 'http://vllm.vllm.svc.cluster.local:8000/v1'
 # vLLM enforces no API key; open-webui just needs a non-empty value
 openaiApiKey: 'none'
+extraEnvVars:
+  # Open WebUI attaches its built-in tools (notes, calendar, knowledge, ...) to
+  # every chat: ~11k tokens, more than the model's whole 8k context, so vLLM
+  # answers 400. This only seeds the setting on first start; afterwards the value
+  # in the database (admin model settings) wins.
+  - name: DEFAULT_MODEL_METADATA
+    value: '{"capabilities":{"builtin_tools":false}}'
