@@ -26,11 +26,33 @@ tasks:
   default:
     deps:
       - upgrade
+  # A fresh open-webui makes the first visitor to sign up the admin. With these
+  # credentials it creates the admin itself at startup and closes sign-up.
+  # Only read while there are no users: changing them later does not change the
+  # account's password.
+  admin-secret:
+    desc: Store the initial admin's credentials (OPEN_WEBUI_ADMIN_EMAIL, OPEN_WEBUI_ADMIN_PASSWORD)
+    cmds:
+      - |
+        if [ -z "${OPEN_WEBUI_ADMIN_EMAIL}" ] || [ -z "${OPEN_WEBUI_ADMIN_PASSWORD}" ]; then
+          if kubectl get secret open-webui-admin -n open-webui >/dev/null 2>&1; then
+            echo "keeping the existing open-webui-admin secret"
+            exit 0
+          fi
+          echo "set OPEN_WEBUI_ADMIN_EMAIL and OPEN_WEBUI_ADMIN_PASSWORD" >&2
+          exit 1
+        fi
+        kubectl create secret generic open-webui-admin \
+          -n open-webui \
+          --from-literal=WEBUI_ADMIN_EMAIL="${OPEN_WEBUI_ADMIN_EMAIL}" \
+          --from-literal=WEBUI_ADMIN_PASSWORD="${OPEN_WEBUI_ADMIN_PASSWORD}" \
+          --dry-run=client -o yaml | kubectl apply -f -
   upgrade:
     deps:
       - task: repo
     cmds:
       - task: kk:ns-create
+      - task: admin-secret
       - task: helm:upgrade
       - task: ingress:upgrade
   delete:

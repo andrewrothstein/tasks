@@ -16,3 +16,8 @@ extraEnvVars:
   # in the database (admin model settings) wins.
   - name: DEFAULT_MODEL_METADATA
     value: '{"capabilities":{"builtin_tools":false}}'
+# WEBUI_ADMIN_EMAIL and WEBUI_ADMIN_PASSWORD, written by `admin-secret` in
+# open-webui.yml. Not optional: the pod must not start open for sign-up.
+extraEnvFrom:
+  - secretRef:
+      name: open-webui-admin
