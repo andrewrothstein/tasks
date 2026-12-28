@@ -1,0 +1,54 @@
+# values.yaml
+image:
+  repository: ghcr.io/ggml-org/llama.cpp
+  # Defaults to server-<chart appVersion>, the CPU build.
+  tag: ""
+  pullPolicy: IfNotPresent
+
+# Singleton: cache on an RWO volume.
+replicaCount: 1
+
+# Hugging Face repo id of a GGUF model, with an optional :quant suffix.
+model: ""
+# Name clients pass as "model". Defaults to the repo id.
+alias: ""
+# Context window in tokens. Leave empty for the model's own maximum.
+ctxSize: ""
+# llama-server sizes its thread pool from the node, not from the pod's CPU
+# limit, so set it explicitly.
+threads: 8
+# Further llama-server flags, with each value as its own item, e.g.
+# ["--parallel", "2"].
+extraArgs: []
+
+# llama-server has no authentication unless LLAMA_API_KEY is set: anything that
+# can reach the service can use the model. Keep the Service ClusterIP and
+# control access at the ingress (e.g. tailnet ACLs), or set envFromSecret.
+service:
+  type: ClusterIP
+  port: 8080
+
+# Extra environment for the server.
+env: {}
+# Name of an existing Secret whose keys become environment variables, e.g.
+# HF_TOKEN (gated models) and LLAMA_API_KEY (require a bearer token).
+envFromSecret: ""
+
+# The first start downloads the model before the server answers /health; allow
+# periodSeconds * failureThreshold for that.
+startupProbe:
+  periodSeconds: 10
+  failureThreshold: 120
+
+resources: {}
+
+# Downloaded models.
+persistence:
+  enabled: true
+  size: 10Gi
+  storageClass: ""
+  accessMode: ReadWriteOnce
+
+nodeSelector: {}
+tolerations: []
+affinity: {}
