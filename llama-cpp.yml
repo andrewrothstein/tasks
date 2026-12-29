@@ -1,0 +1,35 @@
+---
+version: '3'
+includes:
+  kk:
+    taskfile: kubectl.yml
+    vars:
+      n: llama-cpp
+  helm:
+    taskfile: helm.yml
+    vars:
+      chart: chart-llama-cpp
+      namespace: llama-cpp
+      name: llama-cpp
+      helm_args: -f llama-cpp-values.yml
+      timeout: 25m
+  ingress:
+    taskfile: tailscale-ingress.yml
+    vars:
+      namespace: llama-cpp
+      name: tailscale-ingress
+      helm_args: -f llama-cpp-tailscale-ingress-values.yml
+tasks:
+  default:
+    cmds:
+      - task: upgrade
+  upgrade:
+    cmds:
+      - task: kk:ns-create
+      - task: helm:upgrade
+      - task: ingress:upgrade
+  delete:
+    cmds:
+      - task: ingress:delete
+      - task: helm:delete
+      - task: kk:ns-delete

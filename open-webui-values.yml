@@ -1,19 +1,25 @@
 ---
-# chat backend: the vLLM OpenAI-compatible server installed by vllm.yml,
-# reached by its in-cluster Service (pods cannot resolve *.ts.net)
+# chat backend: the llama.cpp OpenAI-compatible server installed by
+# llama-cpp.yml, reached by its in-cluster Service (pods cannot resolve *.ts.net).
+# Like DEFAULT_MODEL_METADATA below, the URL and OPENAI_API_CONFIGS only seed the
+# database on first start; on an existing install change them in the admin
+# connection settings.
 ollama:
   enabled: false
 pipelines:
   enabled: false
 enableOpenaiApi: true
-openaiBaseApiUrl: 'http://vllm.vllm.svc.cluster.local:8000/v1'
-# vLLM enforces no API key; open-webui just needs a non-empty value
+openaiBaseApiUrl: 'http://llama-cpp.llama-cpp.svc.cluster.local:8080/v1'
+# llama-server enforces no API key; open-webui just needs a non-empty value
 openaiApiKey: 'none'
 extraEnvVars:
+  # List only the chat models: kev-4b on the same server cannot chat.
+  - name: OPENAI_API_CONFIGS
+    value: '{"0":{"enable":true,"model_ids":["qwen3-4b","qwen3-8b","llama3.1-8b"]}}'
   # Open WebUI attaches its built-in tools (notes, calendar, knowledge, ...) to
-  # every chat: ~11k tokens, more than the model's whole 8k context, so vLLM
-  # answers 400. This only seeds the setting on first start; afterwards the value
-  # in the database (admin model settings) wins.
+  # every chat: ~11k tokens, most of the 8B models' 16k context. This only seeds
+  # the setting on first start; afterwards the value in the database (admin model
+  # settings) wins.
   - name: DEFAULT_MODEL_METADATA
     value: '{"capabilities":{"builtin_tools":false}}'
 # WEBUI_ADMIN_EMAIL and WEBUI_ADMIN_PASSWORD, written by `admin-secret` in

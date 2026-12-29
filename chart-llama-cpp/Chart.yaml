@@ -2,11 +2,11 @@
 apiVersion: v2
 name: llama-cpp
 description: |
-  A Helm chart for serving one GGUF model with llama.cpp's llama-server
-  in Kubernetes on the CPU.
+  A Helm chart for serving GGUF models with llama.cpp's llama-server in
+  Kubernetes, on the CPU or an NVIDIA GPU.
 
 type: application
 
-version: 0.1.0
+version: 0.2.0
 
 appVersion: "v1.2.0"

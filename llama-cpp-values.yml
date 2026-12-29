@@ -1,0 +1,47 @@
+---
+# Several models from one server on harvester-0's RTX 4060 Ti (8 GB). A model
+# loads on first use; the least recently used ones are unloaded to make room.
+# This is the only GPU: vllm (vllm-values.yml) and ollama (ollama-values.yml)
+# must be scaled to 0 for this pod to be scheduled.
+#
+# A model's size is unknown until it has been downloaded, so requesting a new
+# model while another is loaded downloads it but may fail to load it. Restart the
+# deployment once afterwards.
+gpu:
+  count: 1
+modelsMemoryMargin: 256
+modelDefaults:
+  # keep every layer on the GPU; a context that does not fit fails to load
+  # instead of quietly running partly on the CPU
+  n-gpu-layers: all
+  fit: "off"
+  flash-attn: "on"
+models:
+  qwen3-4b:
+    hf-repo: Qwen/Qwen3-4B-GGUF:Q4_K_M
+    ctx-size: 24576
+    # thinking took ~7-10x longer for the same answers
+    reasoning: "off"
+  # The 8B models only fit 16k of context with an 8-bit KV cache.
+  qwen3-8b:
+    hf-repo: Qwen/Qwen3-8B-GGUF:Q4_K_M
+    ctx-size: 16384
+    cache-type-k: q8_0
+    cache-type-v: q8_0
+    reasoning: "off"
+  llama3.1-8b:
+    hf-repo: bartowski/Meta-Llama-3.1-8B-Instruct-GGUF:Q4_K_M
+    ctx-size: 16384
+    cache-type-k: q8_0
+    cache-type-v: q8_0
+  # decision model, POST /v1/systemone only
+  kev-4b:
+    hf-repo: ggml-org/Kev-4B-GGUF:Q4_K_M
+    ctx-size: 16384
+nodeSelector:
+  kubernetes.io/hostname: harvester-0
+# The models are re-downloadable, so they live on the single-replica NVMe class
+# (harvester-dnsmasq cluster-config/30-storage.yaml).
+persistence:
+  size: 40Gi
+  storageClass: longhorn-nvme

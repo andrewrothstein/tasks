@@ -1,0 +1,8 @@
+---
+ingresses:
+  - name: llama-cpp
+    host: llama-cpp
+    service:
+      name: llama-cpp
+      port:
+        number: 8080

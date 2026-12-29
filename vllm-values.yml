@@ -1,4 +1,8 @@
 ---
+# Parked: llama-cpp (llama-cpp-values.yml) holds the node's only GPU. The release
+# and its model volume are kept; set this back to 1 (and scale llama-cpp to 0) to
+# switch back.
+replicaCount: 0
 # harvester-0 holds the RTX 4060 Ti (8 GB) exposed by the NVIDIA GPU Operator.
 # It is the only GPU: ollama must be scaled to 0 (ollama-values.yml) for this
 # pod to be scheduled.
