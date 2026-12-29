@@ -1,0 +1,23 @@
+---
+# Kev (github.com/jaredpalmer/kev): answers yes/no, multiple-choice and rating
+# questions about a document with probabilities, at POST /v1/systemone. vLLM
+# cannot load it, and vllm holds harvester-0's only GPU, so it runs on the CPU.
+fullnameOverride: kev
+model: ggml-org/Kev-4B-GGUF:Q4_K_M
+alias: kev-4b
+# Kev's accuracy is validated on documents up to 8,192 tokens; leave room for
+# the questions.
+ctxSize: 16384
+threads: 16
+resources:
+  requests:
+    cpu: "2"
+    memory: 6Gi
+  limits:
+    memory: 12Gi
+nodeSelector:
+  kubernetes.io/hostname: harvester-0
+# The model is re-downloadable, so it lives on the single-replica NVMe class
+# (harvester-dnsmasq cluster-config/30-storage.yaml).
+persistence:
+  storageClass: longhorn-nvme

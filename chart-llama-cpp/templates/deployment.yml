@@ -1,0 +1,111 @@
+# templates/deployment.yml
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "llama-cpp.fullname" . }}
+  labels:
+    {{- include "llama-cpp.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  # Must outlast the startup probe, or a slow first start is reported as failed.
+  progressDeadlineSeconds: {{ add (mul (int .Values.startupProbe.periodSeconds) (int .Values.startupProbe.failureThreshold)) 300 }}
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      {{- include "llama-cpp.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "llama-cpp.selectorLabels" . | nindent 8 }}
+    spec:
+      # A Service named llama-cpp would otherwise inject LLAMA_* variables, which
+      # llama-server reads as its own settings.
+      enableServiceLinks: false
+      containers:
+        - name: llama-server
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default (printf "server-%s" .Chart.AppVersion) }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          # llama-server only takes "--flag value", not "--flag=value".
+          args:
+            - --hf-repo
+            - {{ required "model is required (a Hugging Face GGUF repo id)" .Values.model | quote }}
+            - --host
+            - 0.0.0.0
+            - --port
+            - "8080"
+            {{- with .Values.alias }}
+            - --alias
+            - {{ . | quote }}
+            {{- end }}
+            {{- with .Values.ctxSize }}
+            - --ctx-size
+            - {{ . | quote }}
+            {{- end }}
+            - --threads
+            - {{ .Values.threads | quote }}
+            {{- range .Values.extraArgs }}
+            - {{ . | quote }}
+            {{- end }}
+          env:
+            - name: LLAMA_CACHE
+              value: /models
+            - name: HF_HOME
+              value: /models/huggingface
+            {{- range $k, $v := .Values.env }}
+            - name: {{ $k }}
+              value: {{ $v | quote }}
+            {{- end }}
+          {{- with .Values.envFromSecret }}
+          envFrom:
+            - secretRef:
+                name: {{ . | quote }}
+          {{- end }}
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+          startupProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: {{ .Values.startupProbe.periodSeconds }}
+            failureThreshold: {{ .Values.startupProbe.failureThreshold }}
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 30
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 10
+          volumeMounts:
+            - name: cache
+              mountPath: /models
+          {{- with .Values.resources }}
+          resources:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+      volumes:
+        - name: cache
+          {{- if .Values.persistence.enabled }}
+          persistentVolumeClaim:
+            claimName: {{ include "llama-cpp.fullname" . }}-cache
+          {{- else }}
+          emptyDir: {}
+          {{- end }}
+      {{- with .Values.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
