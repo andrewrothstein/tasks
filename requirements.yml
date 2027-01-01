@@ -1,75 +1,382 @@
 ---
-collections:
-  - ansible.posix
-  - community.windows
-  - community.hashi_vault
-  - community.kubernetes
+# Installed from git at fixed commits rather than through Ansible Galaxy.
 roles:
-  - andrewrothstein.sudoers
-  - andrewrothstein.pkg_upgrade
-  - githubixx.ansible_role_wireguard
-  - andrewrothstein.doppler
-  - andrewrothstein.docker_compose
-  - andrewrothstein.k3sup
-  - andrewrothstein.k3d
-  - andrewrothstein.kind
-  - andrewrothstein.kubectl
-  - andrewrothstein.kubelogin
-  - andrewrothstein.istio
-  - andrewrothstein.gh
-  - andrewrothstein.git
-  - andrewrothstein.jq
-  - andrewrothstein.task
-  - andrewrothstein.pinniped
-  - andrewrothstein.carvel
-  - andrewrothstein.argocd
-  - andrewrothstein.argo
-  - andrewrothstein.kubefwd
-  - andrewrothstein.kubeshark
-  - andrewrothstein.kubernetes_helm
-  - andrewrothstein.helmfile
-  - andrewrothstein.gator
-  - andrewrothstein.opa
-  - andrewrothstein.k9s
-  - andrewrothstein.cluster_api
-  - andrewrothstein.vcluster
-  - andrewrothstein.kubevirt
-  - andrewrothstein.flux
-  - andrewrothstein.cilium
-  - andrewrothstein.vault
-  - andrewrothstein.velero
-  - andrewrothstein.jq
-  - andrewrothstein.terraform
-  - andrewrothstein.terragrunt
-  - andrewrothstein.packer
-  - andrewrothstein.vault
-  - andrewrothstein.consul
-  - andrewrothstein.nomad
-  - andrewrothstein.dolt
-  - andrewrothstein.liquibase
-  - andrewrothstein.go_dev
-  - andrewrothstein.pack
-  - andrewrothstein.kpack
-  - andrewrothstein.kn
-  - andrewrothstein.kubeseal
-  - andrewrothstein.calicoctl
-  - andrewrothstein.pki
-  - andrewrothstein.operator_sdk
-  - andrewrothstein.olm
-  - andrewrothstein.trident
-  - andrewrothstein.trivy
-  - andrewrothstein.synopsysctl
-  - andrewrothstein.juicefs
-  - andrewrothstein.keycloak
-  - andrewrothstein.tigerbeetle
-  - andrewrothstein.tea
-  - andrewrothstein.tkn
-  - andrewrothstein.up
-  - andrewrothstein.jaeger
-  - andrewrothstein.coder
-  - andrewrothstein.dragonfly2
-  - andrewrothstein.flink
-  - andrewrothstein.talos
-  - andrewrothstein.htpasswd_deps
-  - andrewrothstein.mkcert
-  - andrewrothstein.pomerium
+  # Dependencies of the roles below. They come first so that a role which still
+  # names them the Galaxy way finds them already installed.
+  # 3.2.1
+  - name: andrewrothstein.unarchivedeps
+    src: https://github.com/andrewrothstein/ansible-unarchivedeps.git
+    scm: git
+    version: 4b1e024f1b31f19af3da7027b09719b6cd17cd2c
+  # v1.1.3
+  - name: andrewrothstein.hashi
+    src: https://github.com/andrewrothstein/ansible-hashi.git
+    scm: git
+    version: 09b42ea43f7ca9ba514351537063066d4c24ad59
+  # v5.0.1
+  - name: andrewrothstein.alpineglibcshim
+    src: https://github.com/andrewrothstein/ansible-alpineglibcshim.git
+    scm: git
+    version: 0aba3b32455bc64553aef871bf20f6e7363f9af2
+  # v1.3.1
+  - name: andrewrothstein.bash
+    src: https://github.com/andrewrothstein/ansible-bash.git
+    scm: git
+    version: b240405f9e1ac38d3fc5f6a2656a618211ca9e13
+  # v3.1.9
+  - name: andrewrothstein.cfssl
+    src: https://github.com/andrewrothstein/ansible-cfssl.git
+    scm: git
+    version: 52f80094be97457bbde8c1ffd46d68b6bc6b90dd
+  # 1.3.1
+  - name: andrewrothstein.docker_cli_plugin
+    src: https://github.com/andrewrothstein/ansible-docker_cli_plugin.git
+    scm: git
+    version: 80baebb634cf78f6445e856cdea69e8d23ffd68f
+  # 2.2.1
+  - name: andrewrothstein.gcc_toolbox
+    src: https://github.com/andrewrothstein/ansible-gcc_toolbox.git
+    scm: git
+    version: fa8929d9505afe8f47d4eb719c826ee36baf9821
+  # v2.5.11
+  - name: andrewrothstein.go
+    src: https://github.com/andrewrothstein/ansible-go.git
+    scm: git
+    version: 4f7e1f224ca866f767035bb45975a72abbe7cdf2
+  # v1.3.1
+  - name: andrewrothstein.openssl
+    src: https://github.com/andrewrothstein/ansible-openssl.git
+    scm: git
+    version: 010c3d934af3feeb08cc3a7027e3efd24d22f7d3
+  # 2.2.6
+  - name: andrewrothstein.temurin
+    src: https://github.com/andrewrothstein/ansible-temurin.git
+    scm: git
+    version: e5fe87db09163b42fa1a90f683f1898cb48fbf52
+
+  # Roles used by playbook.yml and the other playbooks.
+  # v1.3.1
+  - name: andrewrothstein.sudoers
+    src: https://github.com/andrewrothstein/ansible-sudoers.git
+    scm: git
+    version: 2698c813c4fee69585116c8bfff1448c49500121
+  # 2.0.4
+  - name: andrewrothstein.pkg_upgrade
+    src: https://github.com/andrewrothstein/ansible-pkg_upgrade.git
+    scm: git
+    version: 315d10f6e9a4e1f57d17f680e0000f1cb70d60a2
+  # 1.1.5
+  - name: andrewrothstein.doppler
+    src: https://github.com/andrewrothstein/ansible-doppler.git
+    scm: git
+    version: 2737e46fdb22f9cd20a759fe684b2cb5c2fc2c2e
+  # 4.2.9
+  - name: andrewrothstein.docker_compose
+    src: https://github.com/andrewrothstein/ansible-docker_compose.git
+    scm: git
+    version: 6a7e8584d4c2c5eac0b4ddda4e693a6fe2bab63a
+  # 0.2.4
+  - name: andrewrothstein.k3sup
+    src: https://github.com/andrewrothstein/ansible-k3sup.git
+    scm: git
+    version: 0b74f3e8a073cb6ec5f06854d1299ddd8d2d7b5b
+  # v1.1.23
+  - name: andrewrothstein.k3d
+    src: https://github.com/andrewrothstein/ansible-k3d.git
+    scm: git
+    version: 912897eed315630064ec1c4f16f09f8c9760dfca
+  # v1.2.20
+  - name: andrewrothstein.kind
+    src: https://github.com/andrewrothstein/ansible-kind.git
+    scm: git
+    version: 614c0e7b7fedf72b26b173c9b670daf44a732465
+  # v1.5.13
+  - name: andrewrothstein.kubectl
+    src: https://github.com/andrewrothstein/ansible-kubectl.git
+    scm: git
+    version: 97d8dd2678e8833220a4936284d4b7d0b41cdafa
+  # 0.3.9
+  - name: andrewrothstein.kubelogin
+    src: https://github.com/andrewrothstein/ansible-kubelogin.git
+    scm: git
+    version: 7b6a563e13f96fbf8a606a7b14b9e5951df7496d
+  # v1.5.10
+  - name: andrewrothstein.istio
+    src: https://github.com/andrewrothstein/ansible-istio.git
+    scm: git
+    version: 024d0cad22349bdece1bb804bbdfdb24a1483a01
+  # v0.3.22
+  - name: andrewrothstein.gh
+    src: https://github.com/andrewrothstein/ansible-gh.git
+    scm: git
+    version: 960e1b886dc36fdc99cde49012bad563b873abf3
+  # v3.3.1
+  - name: andrewrothstein.git
+    src: https://github.com/andrewrothstein/ansible-git.git
+    scm: git
+    version: 994a76ccd6012773d28ff3810a663ea0b563f172
+  # v2.1.2
+  - name: andrewrothstein.jq
+    src: https://github.com/andrewrothstein/ansible-jq.git
+    scm: git
+    version: d59bc991bceee570af9bd9276af0062e64ba650a
+  # 1.2.10
+  - name: andrewrothstein.task
+    src: https://github.com/andrewrothstein/ansible-task.git
+    scm: git
+    version: 524213ce62982cfd7dc7e58592e17d936f8f7fc9
+  # v0.1.12
+  - name: andrewrothstein.pinniped
+    src: https://github.com/andrewrothstein/ansible-pinniped.git
+    scm: git
+    version: b29d6bed9c9c1ddadb5e9aefdae558cf3418d4c6
+  # 0.1.5
+  - name: andrewrothstein.carvel
+    src: https://github.com/andrewrothstein/ansible-carvel.git
+    scm: git
+    version: 1a576fb2b1c37ea76ec2c9d6df2b3179d3d4ec99
+  # v1.3.16
+  - name: andrewrothstein.argocd
+    src: https://github.com/andrewrothstein/ansible-argocd.git
+    scm: git
+    version: 170d67a7e0444b53f35a37a1fbac441122ac1cf8
+  # 0.3.6
+  - name: andrewrothstein.argo
+    src: https://github.com/andrewrothstein/ansible-argo.git
+    scm: git
+    version: ebf5ce7d32530acdd6460516df5c910d04a201b8
+  # 0.3.4
+  - name: andrewrothstein.kubefwd
+    src: https://github.com/andrewrothstein/ansible-kubefwd.git
+    scm: git
+    version: 1a99f921f4bc6a0ac6d6e2ab31397649b84fb9f8
+  # 2.0.6
+  - name: andrewrothstein.kubeshark
+    src: https://github.com/andrewrothstein/ansible-kubeshark.git
+    scm: git
+    version: 89f365c117d2980059aea0a389ef55bb0739eb42
+  # 3.1.16
+  - name: andrewrothstein.kubernetes_helm
+    src: https://github.com/andrewrothstein/ansible-kubernetes_helm.git
+    scm: git
+    version: 0cdef1a69d331ff333466c654a429b2d181b4042
+  # 0.1.32
+  - name: andrewrothstein.helmfile
+    src: https://github.com/andrewrothstein/ansible-helmfile.git
+    scm: git
+    version: 0aa37f3bcca8023734fd1e05c686194243c6236f
+  # 1.0.13
+  - name: andrewrothstein.gator
+    src: https://github.com/andrewrothstein/ansible-gator.git
+    scm: git
+    version: 6b3396cb68bfe259677ff03f8e76538e11c40724
+  # v1.2.21
+  - name: andrewrothstein.opa
+    src: https://github.com/andrewrothstein/ansible-opa.git
+    scm: git
+    version: 0bc9ada561639374cf01868c3a2a23bcd3092202
+  # v2.2.4
+  - name: andrewrothstein.k9s
+    src: https://github.com/andrewrothstein/ansible-k9s.git
+    scm: git
+    version: f461ba958063caebd085ba750a84dcd7fcfec644
+  # v1.1.27
+  - name: andrewrothstein.cluster_api
+    src: https://github.com/andrewrothstein/ansible-cluster_api.git
+    scm: git
+    version: e915428c6e567d832ef4e41024c04b9d23b6dee5
+  # 0.1.17
+  - name: andrewrothstein.vcluster
+    src: https://github.com/andrewrothstein/ansible-vcluster.git
+    scm: git
+    version: 67aba6f33bd5cbf8683f2ec4634c1c6f7212ce03
+  # v1.2.3
+  - name: andrewrothstein.kubevirt
+    src: https://github.com/andrewrothstein/ansible-kubevirt.git
+    scm: git
+    version: 9004450f4c39e0fc972f5345d780177339275c64
+  # 0.2.1
+  - name: andrewrothstein.flux
+    src: https://github.com/andrewrothstein/ansible-flux.git
+    scm: git
+    version: e4329dcf1cb8b777ab1b3633a7519ecf10081323
+  # 1.0.22
+  - name: andrewrothstein.cilium
+    src: https://github.com/andrewrothstein/ansible-cilium.git
+    scm: git
+    version: a12a145dcc479a9dfbcd91651c96350e7dcb2d01
+  # v2.4.9
+  - name: andrewrothstein.vault
+    src: https://github.com/andrewrothstein/ansible-vault.git
+    scm: git
+    version: 19f987f0713fb07d1cf17518ca1aa0336785d5b7
+  # v1.3.5
+  - name: andrewrothstein.velero
+    src: https://github.com/andrewrothstein/ansible-velero.git
+    scm: git
+    version: a2af63369f2278232803910da1148522927d79ba
+  # v3.2.18
+  - name: andrewrothstein.terraform
+    src: https://github.com/andrewrothstein/ansible-terraform.git
+    scm: git
+    version: 5730fa5ab50c86fbb5ca627444aa81779f4694ca
+  # v1.3.2
+  - name: andrewrothstein.terragrunt
+    src: https://github.com/andrewrothstein/ansible-terragrunt.git
+    scm: git
+    version: 51dc80a2bb69174153a5f8395a90c1255e352d74
+  # v3.0.17
+  - name: andrewrothstein.packer
+    src: https://github.com/andrewrothstein/ansible-packer.git
+    scm: git
+    version: 21f7fcae4df0a0e69cca016dc4bea9e9fddeb7c3
+  # v4.2.0
+  - name: andrewrothstein.consul
+    src: https://github.com/andrewrothstein/ansible-consul.git
+    scm: git
+    version: b0b629e5fb1a702d46b1a5b8f13e7914bb33f053
+  # v2.1.2
+  - name: andrewrothstein.nomad
+    src: https://github.com/andrewrothstein/ansible-nomad.git
+    scm: git
+    version: 7444df9317e063faa55f9a4fe86760bf75fff1d5
+  # v1.5.33
+  - name: andrewrothstein.dolt
+    src: https://github.com/andrewrothstein/ansible-dolt.git
+    scm: git
+    version: f96201a31127f94c886e8425fd87da0394181549
+  # v3.3.1
+  - name: andrewrothstein.liquibase
+    src: https://github.com/andrewrothstein/ansible-liquibase.git
+    scm: git
+    version: 21920b2d701347f8bfe04eb6e7501c7558db159e
+  # 4.1.2
+  - name: andrewrothstein.go_dev
+    src: https://github.com/andrewrothstein/ansible-go_dev.git
+    scm: git
+    version: eeb529eab099745a60612c1d78584d81897dd1f7
+  # v1.0.20
+  - name: andrewrothstein.pack
+    src: https://github.com/andrewrothstein/ansible-pack.git
+    scm: git
+    version: fd2b370cbfccb71a91b675494dc809ac7d2fbbd5
+  # 1.0.5
+  - name: andrewrothstein.kpack
+    src: https://github.com/andrewrothstein/ansible-kpack.git
+    scm: git
+    version: 507dd27a63fbd300aa9129a891a1a4592da18248
+  # 0.1.11
+  - name: andrewrothstein.kn
+    src: https://github.com/andrewrothstein/ansible-kn.git
+    scm: git
+    version: 573e5ffd801bcebb28708e92e8576ecd1792f4ed
+  # v2.1.22
+  - name: andrewrothstein.kubeseal
+    src: https://github.com/andrewrothstein/ansible-kubeseal.git
+    scm: git
+    version: 2b0f97fbbc3d99e7234ee83dc76b49eeb97b6d02
+  # v2.1.8
+  - name: andrewrothstein.calicoctl
+    src: https://github.com/andrewrothstein/ansible-calicoctl.git
+    scm: git
+    version: a40f43b4c6fe21fd7e77c40dd967e2a8f2cfb1de
+  # v3.1.4
+  - name: andrewrothstein.pki
+    src: https://github.com/andrewrothstein/ansible-pki.git
+    scm: git
+    version: 04637add33d2a23cbb26f076063d11733e40f0d4
+  # v2.1.20
+  - name: andrewrothstein.operator_sdk
+    src: https://github.com/andrewrothstein/ansible-operator_sdk.git
+    scm: git
+    version: 9e0047aba4659ae9c6ec79ff9e7c5872ea18b5f7
+  # 0.1.4
+  - name: andrewrothstein.olm
+    src: https://github.com/andrewrothstein/ansible-olm.git
+    scm: git
+    version: d5e7fc577890e18c8f75b6f0b5e06124dbd79c2d
+  # 1.1.2
+  - name: andrewrothstein.trident
+    src: https://github.com/andrewrothstein/ansible-trident.git
+    scm: git
+    version: be7c957a4a4ee0536e35570c40e06fd16514e9f7
+  # v1.2.34
+  - name: andrewrothstein.trivy
+    src: https://github.com/andrewrothstein/ansible-trivy.git
+    scm: git
+    version: 1e05d3acfad0ec46f3811ccc32936a71e6157522
+  # v0.1.1
+  - name: andrewrothstein.synopsysctl
+    src: https://github.com/andrewrothstein/ansible-synopsysctl.git
+    scm: git
+    version: f353b687ebdeb8b3119343a8abf9008190c0e815
+  # 1.0.5
+  - name: andrewrothstein.juicefs
+    src: https://github.com/andrewrothstein/ansible-juicefs.git
+    scm: git
+    version: 0bab914fc56632d90f7298d4653263cbd70c988d
+  # v2.3.1
+  - name: andrewrothstein.keycloak
+    src: https://github.com/andrewrothstein/ansible-keycloak.git
+    scm: git
+    version: ead227c1d871c7cac39b1c01bfde743e20622885
+  # 1.0.7
+  - name: andrewrothstein.tigerbeetle
+    src: https://github.com/andrewrothstein/ansible-tigerbeetle.git
+    scm: git
+    version: 693776797546635d98a0e67cb58e8304e6c2540d
+  # 1.0.4
+  - name: andrewrothstein.tea
+    src: https://github.com/andrewrothstein/ansible-tea.git
+    scm: git
+    version: ccf3253de0707eab26c145ba4868ae6a0012985f
+  # 0.1.2
+  - name: andrewrothstein.tkn
+    src: https://github.com/andrewrothstein/ansible-tkn.git
+    scm: git
+    version: 1a945ac7bfaa25e7523ae2da63d568f956a53add
+  # 1.0.18
+  - name: andrewrothstein.up
+    src: https://github.com/andrewrothstein/ansible-up.git
+    scm: git
+    version: 91febea9c02bab0a98a8a36fe3bb33245d594cea
+  # v1.3.0
+  - name: andrewrothstein.jaeger
+    src: https://github.com/andrewrothstein/ansible-jaeger.git
+    scm: git
+    version: f9c89e93ce1f16f82113105eabf48692f9bc3e70
+  # 0.2.27
+  - name: andrewrothstein.coder
+    src: https://github.com/andrewrothstein/ansible-coder.git
+    scm: git
+    version: 8b4059cc3bf498610f5d1eacf69cc2e18e71b566
+  # 1.2.1
+  - name: andrewrothstein.dragonfly2
+    src: https://github.com/andrewrothstein/ansible-dragonfly2.git
+    scm: git
+    version: 59e7184d13db650cf580d669efd6532db6dd17e9
+  # v3.1.5
+  - name: andrewrothstein.flink
+    src: https://github.com/andrewrothstein/ansible-flink.git
+    scm: git
+    version: dbe92344f4a131814d33190bf83b64a39d9e6454
+  # 1.0.8
+  - name: andrewrothstein.talos
+    src: https://github.com/andrewrothstein/ansible-talos.git
+    scm: git
+    version: 4371bf784f52ab998bf589b7d2803e6df30496a1
+  # v2.0.0
+  - name: andrewrothstein.htpasswd_deps
+    src: https://github.com/andrewrothstein/ansible-htpasswd_deps.git
+    scm: git
+    version: ac44ef0a14f22666a0073bed0e5389c924312da6
+  # v1.1.1
+  - name: andrewrothstein.mkcert
+    src: https://github.com/andrewrothstein/ansible-mkcert.git
+    scm: git
+    version: 08e7b087b2e22fac787a2efcd10411a5787d4ceb
+  # 1.1.4
+  - name: andrewrothstein.pomerium
+    src: https://github.com/andrewrothstein/ansible-pomerium.git
+    scm: git
+    version: 89b56989ef0d15828465bcc04207050f7fa8970a
